@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:20px 40px">
+    <div style="display:flex;align-items:baseline;gap:15px;flex-wrap:wrap">
+      <span style="font-size:26px;font-weight:600;letter-spacing:-0.01em">Registry</span>
+      <span style="font-size:15px;color:var(--color-neutral-700);font-style:italic;white-space:nowrap">Animal registration platform</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Signed in as</span>
+      <div style="display:flex;gap:2px;background:var(--color-surface);padding:3px;border-radius:var(--radius-md)">
+        <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="4">
+          <button onClick="{{ o.pick }}" style="font:inherit;font-size:14px;padding:6px 12px;white-space:nowrap;border:none;border-radius:var(--radius-sm);cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}" style-hover="color:var(--color-accent-700)">{{ o.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </header>
+
+  <div style="flex:1;display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;padding:20px 40px 80px">
+    <nav style="display:flex;flex-direction:column;gap:30px;position:sticky;top:20px;align-self:start">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-600);margin-bottom:5px">Operate</span>
+        <sc-for list="{{ navOperate }}" as="n" hint-placeholder-count="3">
+          <button onClick="{{ n.go }}" style="text-align:left;font:inherit;font-size:17px;background:none;border:none;padding:4px 0;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;color:{{ n.color }};font-weight:{{ n.weight }}" style-hover="color:var(--color-accent-700)"><span>{{ n.label }}</span><span style="font-size:14px;color:var(--color-neutral-600)">{{ n.badge }}</span></button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-600);margin-bottom:5px">System design</span>
+        <sc-for list="{{ navDesign }}" as="n" hint-placeholder-count="4">
+          <button onClick="{{ n.go }}" style="text-align:left;font:inherit;font-size:17px;background:none;border:none;padding:4px 0;cursor:pointer;white-space:nowrap;color:{{ n.color }};font-weight:{{ n.weight }}" style-hover="color:var(--color-accent-700)">{{ n.label }}</button>
+        </sc-for>
+      </div>
+    </nav>
+
+    <main style="min-width:0">
+
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <section data-screen-label="Overview" style="display:flex;flex-direction:column;gap:50px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Thursday 26 November 2026</span>
+            <h1 style="font-size:44px;line-height:1.08;margin:0;text-wrap:pretty">{{ greeting }}</h1>
+            <p style="font-size:18px;line-height:1.5;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ greetingSub }}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:15px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Pipeline — registrations by status</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:20px">
+              <sc-for list="{{ pipeline }}" as="p" hint-placeholder-count="7">
+                <button onClick="{{ p.go }}" style="text-align:left;font:inherit;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:var(--color-text)" style-hover="color:var(--color-accent-700)">
+                  <span style="font-size:52px;line-height:1;font-weight:600">{{ p.count }}</span>
+                  <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:8px;height:8px;border-radius:50%;background:{{ p.dot }}"></span>{{ p.label }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:50px">
+            <div style="display:flex;flex-direction:column;gap:15px">
+              <h2 style="font-size:26px;margin:0">Your queue</h2>
+              <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}">
+                <p style="font-size:16px;color:var(--color-neutral-700);font-style:italic;margin:0">Nothing waiting on the {{ roleName }}.</p>
+              </sc-if>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ queue }}" as="q" hint-placeholder-count="4">
+                  <button onClick="{{ q.open }}" style="font:inherit;text-align:left;background:none;border:none;border-bottom:1px solid var(--color-divider);padding:12px 0;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 15px;color:var(--color-text)" style-hover="background:var(--color-accent-100)">
+                    <span style="font-size:17px;font-weight:600">{{ q.animal }} <span style="font-weight:400;color:var(--color-neutral-700)">· {{ q.species }}</span></span>
+                    <span style="font-size:14px;color:var(--color-accent-700)">{{ q.next }} →</span>
+                    <span style="font-size:14px;color:var(--color-neutral-700)">{{ q.id }} · {{ q.owner }}</span>
+                    <span style="font-size:14px;color:var(--color-neutral-700)">{{ q.age }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:15px">
+              <h2 style="font-size:26px;margin:0">Recent activity</h2>
+              <div style="display:flex;flex-direction:column;gap:15px">
+                <sc-for list="{{ activity }}" as="a" hint-placeholder-count="6">
+                  <div style="display:grid;grid-template-columns:60px minmax(0,1fr);gap:15px;font-size:15px;line-height:1.45">
+                    <span style="color:var(--color-neutral-600)">{{ a.date }}</span>
+                    <span><strong style="font-weight:600">{{ a.actor }}</strong> moved <button onClick="{{ a.open }}" style="font:inherit;background:none;border:none;padding:0;color:var(--color-accent-700);cursor:pointer;text-decoration:underline">{{ a.animal }}</button> to <em>{{ a.to }}</em></span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isRegs }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Registrations" style="display:flex;flex-direction:column;gap:30px;animation:rise .3s ease">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Operate</span>
+              <h1 style="font-size:40px;line-height:1.1;margin:0">Registrations</h1>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search animal, owner, ID…" style="font:inherit;font-size:15px;padding:9px 12px;width:240px;max-width:100%;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:var(--radius-md);color:var(--color-text)">
+              <sc-if value="{{ canCreate }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ goNew }}" style="font:inherit;font-size:15px;padding:9px 18px;border:none;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-neutral-100);cursor:pointer" style-hover="background:var(--color-accent-600)" style-active="background:var(--color-accent-700)">New registration</button>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ filters }}" as="f" hint-placeholder-count="8">
+              <button onClick="{{ f.pick }}" style="font:inherit;font-size:14px;padding:5px 12px;white-space:nowrap;border-radius:999px;cursor:pointer;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }}" style-hover="border-color:var(--color-accent)">{{ f.label }} <span style="opacity:.7">{{ f.count }}</span></button>
+            </sc-for>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:760px">
+              <thead>
+                <tr style="text-align:left;color:var(--color-neutral-700);font-size:12px;letter-spacing:0.1em;text-transform:uppercase">
+                  <th style="padding:10px 12px 10px 0;font-weight:600;border-bottom:1px solid var(--color-text)">ID</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Animal</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Owner</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Microchip</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Updated</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Reviewer</th>
+                  <th style="padding:10px 0 10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+                  <tr onClick="{{ r.open }}" style="cursor:pointer;border-bottom:1px solid var(--color-divider)" style-hover="background:var(--color-accent-100)">
+                    <td style="padding:12px 12px 12px 0;white-space:nowrap;color:var(--color-neutral-700);font-variant-numeric:tabular-nums">{{ r.id }}</td>
+                    <td style="padding:12px"><strong style="font-weight:600">{{ r.animal }}</strong><br><span style="font-size:13px;color:var(--color-neutral-700)">{{ r.species }} · {{ r.breed }}</span></td>
+                    <td style="padding:12px">{{ r.owner }}</td>
+                    <td style="padding:12px;font-variant-numeric:tabular-nums;color:var(--color-neutral-800)">{{ r.chipShow }}</td>
+                    <td style="padding:12px;color:var(--color-neutral-700)">{{ r.updated }}</td>
+                    <td style="padding:12px;color:var(--color-neutral-800)">{{ r.assigned }}</td>
+                    <td style="padding:12px 0 12px 12px"><span style="display:inline-block;padding:2px 9px;font-size:13px;border-radius:var(--radius-md);white-space:nowrap;background:{{ r.st.bg }};color:{{ r.st.fg }}">{{ r.st.label }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <sc-if value="{{ rowsEmpty }}" hint-placeholder-val="{{ false }}">
+              <p style="font-style:italic;color:var(--color-neutral-700);padding:20px 0">No registrations match.</p>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="New registration" style="display:flex;flex-direction:column;gap:30px;max-width:760px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Operate · feature/animal-registration-form</span>
+            <h1 style="font-size:40px;line-height:1.1;margin:0">New registration</h1>
+          </div>
+          <sc-if value="{{ cannotCreate }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size:17px;line-height:1.5;margin:0;color:var(--color-accent-2-800)">The {{ roleName }} role can’t create registrations. Switch to Registrar clerk or Administrator above.</p>
+          </sc-if>
+          <sc-if value="{{ canCreate }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:30px">
+              <div style="display:flex;gap:30px;flex-wrap:wrap">
+                <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+                  <button onClick="{{ s.go }}" style="font:inherit;background:none;border:none;padding:0 0 6px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:17px;color:{{ s.color }};border-bottom:2px solid {{ s.line }}"><span style="font-size:13px">{{ s.num }}</span>{{ s.label }}</button>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ step0 }}" hint-placeholder-val="{{ true }}">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 30px">
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;grid-column:1/-1">Owner full name
+                    <input value="{{ f.ownerName.value }}" onChange="{{ f.ownerName.onChange }}" placeholder="e.g. Maria Alvarez" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ f.ownerName.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.ownerName.error }}</span>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Email
+                    <input value="{{ f.ownerEmail.value }}" onChange="{{ f.ownerEmail.onChange }}" placeholder="name@example.com" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ f.ownerEmail.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.ownerEmail.error }}</span>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Phone <span style="color:var(--color-neutral-600);font-style:italic">optional</span>
+                    <input value="{{ f.ownerPhone.value }}" onChange="{{ f.ownerPhone.onChange }}" placeholder="+44 7700 900123" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ f.ownerPhone.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.ownerPhone.error }}</span>
+                  </label>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ step1 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 30px">
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Animal name
+                    <input value="{{ f.animalName.value }}" onChange="{{ f.animalName.onChange }}" placeholder="e.g. Biscuit" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ f.animalName.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.animalName.error }}</span>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Species
+                    <select value="{{ f.species.value }}" onChange="{{ f.species.onChange }}" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ f.species.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                      <option value="">Choose…</option>
+                      <sc-for list="{{ speciesOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+                    </select>
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.species.error }}</span>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Breed
+                    <input value="{{ f.breed.value }}" onChange="{{ f.breed.onChange }}" placeholder="e.g. Beagle" style="font:inherit;font-size:16px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:var(--radius-md);color:var(--color-text)">
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Date of birth
+                    <input type="date" value="{{ f.dob.value }}" onChange="{{ f.dob.onChange }}" style="font:inherit;font-size:16px;padding:9px 12px;background:var(--color-neutral-100);border:1px solid {{ f.dob.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.dob.error }}</span>
+                  </label>
+                  <div style="display:flex;flex-direction:column;gap:6px;font-size:14px">Sex
+                    <div style="display:flex;gap:2px;background:var(--color-surface);padding:3px;border-radius:var(--radius-md);align-self:flex-start">
+                      <sc-for list="{{ sexOpts }}" as="o" hint-placeholder-count="3">
+                        <button onClick="{{ o.pick }}" style="font:inherit;font-size:15px;padding:7px 16px;border:none;border-radius:var(--radius-sm);cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Microchip number <span style="color:var(--color-neutral-600);font-style:italic">{{ chipHint }}</span>
+                    <input value="{{ f.chip.value }}" onChange="{{ f.chip.onChange }}" placeholder="15 digits, ISO 11784" style="font:inherit;font-size:16px;padding:10px 12px;font-variant-numeric:tabular-nums;background:var(--color-neutral-100);border:1px solid {{ f.chip.border }};border-radius:var(--radius-md);color:var(--color-text)">
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ f.chip.error }}</span>
+                  </label>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:30px">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Supporting documents → document table</span>
+                    <sc-for list="{{ docOpts }}" as="d" hint-placeholder-count="3">
+                      <button onClick="{{ d.toggle }}" style="font:inherit;font-size:16px;background:none;border:none;padding:6px 0;cursor:pointer;display:flex;gap:12px;align-items:center;text-align:left;color:var(--color-text)">
+                        <span style="width:18px;height:18px;border-radius:var(--radius-md);display:inline-flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--color-accent);background:{{ d.bg }};color:var(--color-neutral-100)">{{ d.mark }}</span>
+                        <span>{{ d.label }} <span style="font-size:14px;color:var(--color-neutral-700);font-style:italic">{{ d.req }}</span></span>
+                      </button>
+                    </sc-for>
+                    <span style="font-size:13px;color:var(--color-accent-2-700)">{{ docError }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Review before submitting</span>
+                    <div style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 20px;font-size:16px">
+                      <sc-for list="{{ summary }}" as="s" hint-placeholder-count="6">
+                        <span style="color:var(--color-neutral-700)">{{ s.k }}</span><span>{{ s.v }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:10px">
+                <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ back }}" style="font:inherit;font-size:15px;padding:9px 18px;border:1px solid var(--color-neutral-400);border-radius:var(--radius-md);background:transparent;color:var(--color-text);cursor:pointer" style-hover="border-color:var(--color-accent)">Back</button>
+                </sc-if>
+                <button onClick="{{ saveDraft }}" style="font:inherit;font-size:15px;padding:9px 18px;border:1px solid var(--color-accent);border-radius:var(--radius-md);background:transparent;color:var(--color-accent-700);cursor:pointer" style-hover="background:var(--color-accent-100)">Save as draft</button>
+                <button onClick="{{ next }}" style="font:inherit;font-size:15px;padding:9px 22px;border:none;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-neutral-100);cursor:pointer" style-hover="background:var(--color-accent-600)" style-active="background:var(--color-accent-700)">{{ nextLabel }}</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isWorkflow }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Workflow" style="display:flex;flex-direction:column;gap:40px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">System design</span>
+            <h1 style="font-size:40px;line-height:1.1;margin:0">Registration workflow</h1>
+            <p style="font-size:17px;line-height:1.5;margin:0;color:var(--color-neutral-800);text-wrap:pretty">A state machine on <em>registration.status</em>. Every transition writes one <em>review_event</em> row. Transitions the <strong style="font-weight:600">{{ roleName }}</strong> can perform are drawn in cyan; click a state to open its registrations.</p>
+          </div>
+          <div style="overflow-x:auto">
+            <div style="position:relative;width:940px;height:270px">
+              <svg width="940" height="270" style="position:absolute;left:0;top:0;overflow:visible">
+                <defs>
+                  <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9b9797"></path></marker>
+                  <marker id="ahOn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0088b0"></path></marker>
+                </defs>
+                <sc-for list="{{ wfEdges }}" as="e" hint-placeholder-count="7">
+                  <path d="{{ e.d }}" style="fill:none;stroke:{{ e.stroke }};stroke-width:{{ e.w }};marker-end:{{ e.marker }}"></path>
+                  <text x="{{ e.lx }}" y="{{ e.ly }}" style="font-family:var(--font-body);font-size:12px;font-style:italic;fill:{{ e.label }};text-anchor:middle">{{ e.action }}</text>
+                </sc-for>
+              </svg>
+              <sc-for list="{{ wfNodes }}" as="n" hint-placeholder-count="7">
+                <button onClick="{{ n.go }}" style="position:absolute;left:{{ n.x }}px;top:{{ n.y }}px;width:156px;height:56px;font:inherit;border:none;border-radius:var(--radius-md);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 14px;gap:2px;box-shadow:var(--shadow-sm);background:{{ n.bg }};color:{{ n.fg }}" style-hover="box-shadow:var(--shadow-md)">
+                  <span style="font-size:15px;font-weight:600;white-space:nowrap">{{ n.label }}</span>
+                  <span style="font-size:12px;opacity:.85;white-space:nowrap">{{ n.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:720px">
+              <thead><tr style="text-align:left;color:var(--color-neutral-700);font-size:12px;letter-spacing:0.1em;text-transform:uppercase">
+                <th style="padding:10px 12px 10px 0;font-weight:600;border-bottom:1px solid var(--color-text)">Transition</th>
+                <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Action</th>
+                <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Who</th>
+                <th style="padding:10px 0 10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Guard &amp; side effects</th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ wfRows }}" as="t" hint-placeholder-count="7">
+                  <tr style="border-bottom:1px solid var(--color-divider);opacity:{{ t.op }}">
+                    <td style="padding:12px 12px 12px 0;white-space:nowrap;font-variant-numeric:tabular-nums">{{ t.from }} → {{ t.to }}</td>
+                    <td style="padding:12px;font-weight:600;color:{{ t.color }}">{{ t.action }}</td>
+                    <td style="padding:12px;color:var(--color-neutral-800)">{{ t.who }}</td>
+                    <td style="padding:12px 0 12px 12px;color:var(--color-neutral-800);line-height:1.45">{{ t.effect }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isData }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Data model" style="display:flex;flex-direction:column;gap:40px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">System design</span>
+            <h1 style="font-size:40px;line-height:1.1;margin:0">Data model</h1>
+            <p style="font-size:17px;line-height:1.5;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Nine tables in a single relational schema. Select an entity to read its full definition.</p>
+          </div>
+          <div style="overflow-x:auto">
+            <div style="position:relative;width:940px;height:{{ erHeight }}px">
+              <svg width="940" height="{{ erHeight }}" style="position:absolute;left:0;top:0">
+                <sc-for list="{{ erEdges }}" as="e" hint-placeholder-count="8">
+                  <path d="{{ e.d }}" style="fill:none;stroke:var(--color-neutral-500);stroke-width:1.5"></path>
+                  <text x="{{ e.ax }}" y="{{ e.ay }}" style="font-family:var(--font-body);font-size:13px;fill:#605d5d">1</text>
+                  <text x="{{ e.bx }}" y="{{ e.by }}" style="font-family:var(--font-body);font-size:13px;fill:#605d5d">{{ e.card }}</text>
+                </sc-for>
+              </svg>
+              <sc-for list="{{ erBoxes }}" as="b" hint-placeholder-count="9">
+                <button onClick="{{ b.pick }}" style="position:absolute;left:{{ b.x }}px;top:{{ b.y }}px;width:260px;font:inherit;text-align:left;padding:0 0 6px;cursor:pointer;background:var(--color-neutral-100);border:1px solid {{ b.border }};border-radius:var(--radius-md);box-shadow:{{ b.shadow }};color:var(--color-text)" style-hover="border-color:var(--color-accent)">
+                  <div style="padding:7px 12px;font-size:15px;font-weight:600;background:{{ b.headBg }};color:{{ b.headFg }}">{{ b.name }}</div>
+                  <sc-for list="{{ b.cols }}" as="c" hint-placeholder-count="5">
+                    <div style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:0 12px;height:22px;align-items:center;font-size:13px">
+                      <span style="font-size:10px;letter-spacing:0.05em;color:{{ c.keyColor }}">{{ c.key }}</span>
+                      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</span>
+                      <span style="color:var(--color-neutral-600);font-style:italic">{{ c.short }}</span>
+                    </div>
+                  </sc-for>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:15px">
+            <div style="display:flex;align-items:baseline;gap:15px;flex-wrap:wrap">
+              <h2 style="font-size:28px;margin:0">{{ ent.name }}</h2>
+              <span style="font-size:16px;font-style:italic;color:var(--color-neutral-700)">{{ ent.desc }}</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:680px">
+                <thead><tr style="text-align:left;color:var(--color-neutral-700);font-size:12px;letter-spacing:0.1em;text-transform:uppercase">
+                  <th style="padding:10px 12px 10px 0;font-weight:600;border-bottom:1px solid var(--color-text)">Column</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Type</th>
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Constraints</th>
+                  <th style="padding:10px 0 10px 12px;font-weight:600;border-bottom:1px solid var(--color-text)">Notes</th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ ent.cols }}" as="c" hint-placeholder-count="6">
+                    <tr style="border-bottom:1px solid var(--color-divider)">
+                      <td style="padding:10px 12px 10px 0;font-weight:600">{{ c.name }}</td>
+                      <td style="padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--color-neutral-800)">{{ c.type }}</td>
+                      <td style="padding:10px 12px;color:var(--color-accent-700)">{{ c.cons }}</td>
+                      <td style="padding:10px 0 10px 12px;color:var(--color-neutral-800)">{{ c.note }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <span style="font-size:14px;color:var(--color-neutral-700)">Indexes: {{ ent.idx }}</span>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isRoles }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Roles" style="display:flex;flex-direction:column;gap:40px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">System design</span>
+            <h1 style="font-size:40px;line-height:1.1;margin:0">Roles &amp; permissions</h1>
+            <p style="font-size:17px;line-height:1.5;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Role-based access, enforced in the API by policy and mirrored in the UI. Each staff_user holds exactly one role. Your current role is highlighted — switch it in the header to see the app change.</p>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:680px">
+              <thead><tr style="text-align:left;font-size:13px">
+                <th style="padding:10px 12px 10px 0;font-weight:600;border-bottom:1px solid var(--color-text);color:var(--color-neutral-700);font-size:12px;letter-spacing:0.1em;text-transform:uppercase">Permission</th>
+                <sc-for list="{{ roleCols }}" as="c" hint-placeholder-count="4">
+                  <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--color-text);text-align:center;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</th>
+                </sc-for>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ permRows }}" as="p" hint-placeholder-count="9">
+                  <tr style="border-bottom:1px solid var(--color-divider)">
+                    <td style="padding:11px 12px 11px 0">{{ p.label }} <span style="font-size:13px;color:var(--color-neutral-600);font-style:italic">{{ p.scope }}</span></td>
+                    <sc-for list="{{ p.cells }}" as="c" hint-placeholder-count="4">
+                      <td style="padding:11px 12px;text-align:center;font-size:16px;background:{{ c.bg }};color:{{ c.fg }}">{{ c.mark }}</td>
+                    </sc-for>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isArch }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Architecture" style="display:flex;flex-direction:column;gap:50px;animation:rise .3s ease">
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+            <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">System design</span>
+            <h1 style="font-size:40px;line-height:1.1;margin:0">Architecture &amp; stack</h1>
+            <p style="font-size:17px;line-height:1.5;margin:0;color:var(--color-neutral-800);text-wrap:pretty">A React single-page app over a stateless API. The database owns integrity; the API owns the workflow rules.</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px">
+            <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <span style="font-size:48px;line-height:1;font-weight:600;color:{{ t.color }}">{{ t.n }}</span>
+                <h3 style="font-size:20px;margin:0">{{ t.name }}</h3>
+                <span style="font-size:15px;font-style:italic;color:var(--color-neutral-700)">{{ t.tech }}</span>
+                <sc-for list="{{ t.items }}" as="i" hint-placeholder-count="4">
+                  <span style="font-size:15px;line-height:1.45;color:var(--color-neutral-800)">{{ i }}</span>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:50px">
+            <div style="display:flex;flex-direction:column;gap:15px">
+              <h2 style="font-size:26px;margin:0">Request path — “Approve”</h2>
+              <sc-for list="{{ flow }}" as="s" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45">
+                  <span style="color:var(--color-accent-700);font-weight:600">{{ s.n }}</span><span>{{ s.t }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:15px">
+              <h2 style="font-size:26px;margin:0">Branching</h2>
+              <sc-for list="{{ branches }}" as="b" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:{{ b.color }}">{{ b.name }}</span>
+                  <span style="font-size:15px;line-height:1.45;color:var(--color-neutral-800)">{{ b.desc }}</span>
+                </div>
+              </sc-for>
+              <span style="font-size:14px;font-style:italic;color:var(--color-neutral-700)">feature/* → develop → master. Nobody pushes to master directly.</span>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeSel }}" style="position:fixed;inset:0;background:color-mix(in srgb, var(--color-text) 28%, transparent);z-index:20"></div>
+    <aside data-screen-label="Registration detail" style="position:fixed;top:0;right:0;bottom:0;width:min(500px,100%);background:var(--color-bg);box-shadow:var(--shadow-lg);z-index:21;overflow-y:auto;overflow-x:hidden;padding:30px 40px;display:flex;flex-direction:column;gap:30px;box-sizing:border-box">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:13px;color:var(--color-neutral-700);font-variant-numeric:tabular-nums">{{ sel.id }} · {{ sel.regNo }}</span>
+          <h2 style="font-size:32px;line-height:1.1;margin:0">{{ sel.animal }}</h2>
+          <span style="align-self:flex-start;display:inline-block;white-space:nowrap;padding:2px 9px;font-size:13px;border-radius:var(--radius-md);background:{{ sel.st.bg }};color:{{ sel.st.fg }}">{{ sel.st.label }}</span>
+        </div>
+        <button onClick="{{ closeSel }}" style="font:inherit;font-size:22px;line-height:1;background:none;border:none;cursor:pointer;color:var(--color-neutral-700);padding:4px" style-hover="color:var(--color-accent-700)">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:15px">
+        <sc-for list="{{ selFacts }}" as="s" hint-placeholder-count="7">
+          <span style="color:var(--color-neutral-700)">{{ s.k }}</span><span>{{ s.v }}</span>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">Actions for {{ roleName }}</span>
+        <sc-if value="{{ selNoActions }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:15px;font-style:italic;color:var(--color-neutral-700)">{{ selNoActionsMsg }}</span>
+        </sc-if>
+        <sc-if value="{{ selNeedsNoteField }}" hint-placeholder-val="{{ false }}">
+          <textarea value="{{ note }}" onChange="{{ onNote }}" rows="3" placeholder="Note to owner / reason (required for Request info and Reject)" style="font:inherit;font-size:15px;padding:10px 12px;background:var(--color-neutral-100);border:1px solid {{ noteBorder }};border-radius:var(--radius-md);color:var(--color-text);resize:vertical"></textarea>
+          <span style="font-size:13px;color:var(--color-accent-2-700)">{{ noteError }}</span>
+        </sc-if>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <sc-for list="{{ selActions }}" as="a" hint-placeholder-count="2">
+            <button onClick="{{ a.run }}" style="font:inherit;font-size:15px;padding:9px 18px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ a.border }};background:{{ a.bg }};color:{{ a.fg }}" style-hover="opacity:.88">{{ a.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-700)">History · review_event</span>
+        <sc-for list="{{ selEvents }}" as="e" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;font-size:15px;line-height:1.45">
+            <span style="width:9px;height:9px;border-radius:50%;margin-top:7px;background:{{ e.dot }}"></span>
+            <span><strong style="font-weight:600">{{ e.to }}</strong> <span style="color:var(--color-neutral-700)">by {{ e.actor }}</span><br><em style="color:var(--color-neutral-800)">{{ e.note }}</em></span>
+            <span style="color:var(--color-neutral-600);font-size:14px">{{ e.date }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:40px;bottom:30px;z-index:30;background:var(--color-text);color:var(--color-bg);padding:12px 18px;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);font-size:15px;animation:rise .25s ease">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const STATUS = {
+  draft:{label:'Draft',bg:'var(--color-neutral-200)',fg:'var(--color-neutral-800)',dot:'var(--color-neutral-500)'},
+  submitted:{label:'Submitted',bg:'var(--color-accent-100)',fg:'var(--color-accent-800)',dot:'var(--color-accent-400)'},
+  under_review:{label:'Under review',bg:'var(--color-accent-200)',fg:'var(--color-accent-900)',dot:'var(--color-accent)'},
+  info_requested:{label:'Info requested',bg:'var(--color-accent-2-100)',fg:'var(--color-accent-2-800)',dot:'var(--color-accent-2-400)'},
+  approved:{label:'Approved',bg:'var(--color-accent-700)',fg:'var(--color-neutral-100)',dot:'var(--color-accent-700)'},
+  rejected:{label:'Rejected',bg:'var(--color-accent-2-200)',fg:'var(--color-accent-2-900)',dot:'var(--color-accent-2)'},
+  certified:{label:'Certified',bg:'var(--color-text)',fg:'var(--color-bg)',dot:'var(--color-text)'}
+};
+const ORDER = Object.keys(STATUS);
+const ROLES = {clerk:'Registrar clerk',reviewer:'Veterinary officer',admin:'Administrator',auditor:'Auditor'};
+const STAFF = {clerk:'J. Mensah',reviewer:'Dr A. Okafor',admin:'L. Brandt',auditor:'P. Novak'};
+const T = [
+  {from:'draft',to:'submitted',action:'Submit',roles:['clerk','admin'],effect:'Guard: required fields + documents present. Locks the animal record for edits.'},
+  {from:'submitted',to:'under_review',action:'Start review',roles:['reviewer','admin'],effect:'Sets assigned_to = actor. Starts the 5-working-day SLA clock.'},
+  {from:'under_review',to:'info_requested',action:'Request info',roles:['reviewer','admin'],note:true,effect:'Note required. Emails the owner; pauses the SLA clock.'},
+  {from:'info_requested',to:'submitted',action:'Resubmit',roles:['clerk','admin'],effect:'Returns to the reviewer queue; keeps assigned_to.'},
+  {from:'under_review',to:'approved',action:'Approve',roles:['reviewer','admin'],primary:true,effect:'Allocates reg_number from a sequence; sets decided_at.'},
+  {from:'under_review',to:'rejected',action:'Reject',roles:['reviewer','admin'],note:true,danger:true,effect:'Reason required; sets decided_at; owner notified. Terminal.'},
+  {from:'approved',to:'certified',action:'Issue certificate',roles:['admin'],primary:true,effect:'Inserts certificate row, renders PDF to blob storage. Record becomes read-only.'}
+];
+const PATH = {draft:['draft'],submitted:['draft','submitted'],under_review:['draft','submitted','under_review'],info_requested:['draft','submitted','under_review','info_requested'],approved:['draft','submitted','under_review','approved'],rejected:['draft','submitted','under_review','rejected'],certified:['draft','submitted','under_review','approved','certified']};
+const NOTES = {info_requested:'Rabies vaccination certificate is illegible — please upload a clearer scan.',rejected:'Microchip number already registered to another animal (AR-2025-1187).'};
+const SPECIES = [{name:'Dog',chip:true},{name:'Cat',chip:true},{name:'Horse',chip:true},{name:'Cattle',chip:false},{name:'Rabbit',chip:false}];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TODAY = new Date('2026-11-26');
+const fmt = d => d.getDate() + ' ' + MON[d.getMonth()];
+const addDays = (s, n) => { const d = new Date(s); d.setDate(d.getDate() + n); return d; };
+let regSeq = 431;
+
+function mkReg(n, animal, species, breed, owner, email, chip, status, start, sex, dob) {
+  const path = PATH[status];
+  const events = path.map((st, i) => {
+    const t = i ? T.find(x => x.from === path[i-1] && x.to === st) : null;
+    return {to: st, actor: i ? STAFF[t.roles[0]] : STAFF.clerk, note: NOTES[st] || (i ? '' : 'Record created'), date: addDays(start, i * 2)};
+  });
+  const reached = path.includes('approved');
+  return {id:'R-' + (1040 + n), animal, species, breed, owner, email, chip, status, sex, dob, events,
+    assigned: path.includes('under_review') ? STAFF.reviewer : '', regNo: reached ? 'AR-2026-0' + (regSeq++) : ''};
+}
+
+const SEED = [
+  mkReg(1,'Biscuit','Dog','Beagle','Maria Alvarez','m.alvarez@mail.com','985112004417203','under_review','2026-11-18','F','2023-04-02'),
+  mkReg(2,'Juniper','Horse','Connemara','Tom Hale','tom@halefarm.co','985112005501298','info_requested','2026-11-12','F','2019-06-11'),
+  mkReg(3,'Miso','Cat','British Shorthair','Priya Raman','priya.r@mail.com','985112009931144','submitted','2026-11-24','M','2025-01-20'),
+  mkReg(4,'Otto','Dog','Dachshund','Kenji Sato','k.sato@mail.com','985112003310987','approved','2026-11-10','M','2022-09-14'),
+  mkReg(5,'Clover','Cattle','Jersey','Hale Farm Ltd','office@halefarm.co','','certified','2026-11-02','F','2024-03-30'),
+  mkReg(6,'Pepper','Cat','Domestic shorthair','Aisha Bello','aisha.b@mail.com','985112001128856','draft','2026-11-25','F','2025-07-08'),
+  mkReg(7,'Rufus','Dog','Labrador','Sam Whitfield','sam.w@mail.com','985112006654021','rejected','2026-11-06','M','2021-02-17'),
+  mkReg(8,'Willow','Horse','Arabian','Elena Petrova','elena.p@mail.com','985112008840017','submitted','2026-11-23','F','2018-05-05'),
+  mkReg(9,'Bramble','Dog','Border Collie','Owen Price','owen.price@mail.com','985112002207765','under_review','2026-11-20','M','2024-08-29')
+];
+
+const ENT = {
+  owner:{x:20,y:20,desc:'A person or business that keeps animals.',idx:'UNIQUE(email)',cols:[
+    ['owner_id','uuid','PK','PK',''],['full_name','varchar(120)','','NOT NULL',''],['email','varchar(254)','','NOT NULL, UNIQUE','Login + notifications'],['phone','varchar(20)','','NULL','E.164'],['address','text','','NULL',''],['created_at','timestamptz','','DEFAULT now()','']]},
+  animal:{x:340,y:20,desc:'One physical animal; may be re-registered over its life.',idx:'UNIQUE(microchip_no) WHERE NOT NULL · (owner_id)',cols:[
+    ['animal_id','uuid','PK','PK',''],['owner_id','uuid','FK','FK → owner, NOT NULL','Current keeper'],['species_id','smallint','FK','FK → species, NOT NULL',''],['name','varchar(80)','','NOT NULL',''],['breed','varchar(80)','','NULL',''],['sex','char(1)','','CHECK IN (M,F,U)',''],['date_of_birth','date','','CHECK ≤ today',''],['microchip_no','char(15)','','UNIQUE, NULL','ISO 11784; required if species.requires_microchip'],['colour','varchar(40)','','NULL','']]},
+  species:{x:660,y:20,desc:'Reference data; drives validation and fees.',idx:'UNIQUE(name)',cols:[
+    ['species_id','smallint','PK','PK',''],['name','varchar(60)','','NOT NULL, UNIQUE',''],['requires_microchip','boolean','','DEFAULT false','Checked by API on submit'],['fee_cents','integer','','CHECK ≥ 0','']]},
+  document:{x:20,y:310,desc:'Uploaded evidence; files live in blob storage.',idx:'(registration_id)',cols:[
+    ['document_id','uuid','PK','PK',''],['registration_id','uuid','FK','FK → registration, ON DELETE CASCADE',''],['kind','document_kind','','enum: vaccination, ownership_proof, photo',''],['storage_key','varchar(255)','','NOT NULL','Blob path'],['uploaded_at','timestamptz','','DEFAULT now()','']]},
+  registration:{x:340,y:310,desc:'The workflow record — one application to register one animal.',idx:'(status, submitted_at) · (assigned_to) · UNIQUE(reg_number)',cols:[
+    ['registration_id','uuid','PK','PK',''],['reg_number','varchar(16)','','UNIQUE, NULL','Allocated on approval'],['animal_id','uuid','FK','FK → animal, NOT NULL',''],['status','registration_status','','enum, DEFAULT draft','State machine — see Workflow'],['created_by','uuid','FK','FK → staff_user',''],['assigned_to','uuid','FK','FK → staff_user, NULL','Set on Start review'],['submitted_at','timestamptz','','NULL',''],['decided_at','timestamptz','','NULL','Approve / reject'],['row_version','rowversion','','','Optimistic concurrency'],['updated_at','timestamptz','','DEFAULT now()','']]},
+  review_event:{x:660,y:310,desc:'Append-only audit log of every transition.',idx:'(registration_id, created_at)',cols:[
+    ['event_id','bigint','PK','PK, IDENTITY',''],['registration_id','uuid','FK','FK → registration, NOT NULL',''],['actor_id','uuid','FK','FK → staff_user, NOT NULL',''],['from_status','registration_status','','NULL','NULL on create'],['to_status','registration_status','','NOT NULL',''],['note','text','','NULL','Required for info / reject'],['created_at','timestamptz','','DEFAULT now()','Never updated']]},
+  certificate:{x:20,y:640,desc:'Issued once per approved registration.',idx:'UNIQUE(registration_id)',cols:[
+    ['certificate_id','uuid','PK','PK',''],['registration_id','uuid','FK','FK → registration, UNIQUE','1 : 0..1'],['issued_by','uuid','FK','FK → staff_user',''],['issued_at','timestamptz','','DEFAULT now()',''],['pdf_key','varchar(255)','','NOT NULL','Blob path']]},
+  role:{x:340,y:640,desc:'Reference data for RBAC.',idx:'UNIQUE(code)',cols:[
+    ['role_id','smallint','PK','PK',''],['code','varchar(20)','','UNIQUE','clerk · reviewer · admin · auditor'],['name','varchar(60)','','NOT NULL','']]},
+  staff_user:{x:660,y:640,desc:'Internal users, synced from the identity provider.',idx:'UNIQUE(email) · (role_id)',cols:[
+    ['user_id','uuid','PK','PK','= IdP object id'],['role_id','smallint','FK','FK → role, NOT NULL',''],['display_name','varchar(120)','','NOT NULL',''],['email','varchar(254)','','UNIQUE',''],['active','boolean','','DEFAULT true','Soft-disable']]}
+};
+const ER_EDGES = [
+  {d:'M280 80 H340',ax:286,ay:74,bx:326,by:74,card:'N'},
+  {d:'M660 80 H600',ax:646,ay:74,bx:606,by:74,card:'N'},
+  {d:'M470 262 V310',ax:476,ay:278,bx:476,by:306,card:'N'},
+  {d:'M340 370 H280',ax:326,ay:364,bx:286,by:364,card:'N'},
+  {d:'M600 370 H660',ax:606,ay:364,bx:646,by:364,card:'N'},
+  {d:'M380 576 V605 H150 V640',ax:386,ay:592,bx:156,by:634,card:'0..1'},
+  {d:'M790 640 V516',ax:796,ay:632,bx:796,by:530,card:'N'},
+  {d:'M600 700 H660',ax:606,ay:694,bx:646,by:694,card:'N'}
+];
+const WF_POS = {draft:[20,40],submitted:[210,40],under_review:[400,40],approved:[590,40],certified:[780,40],info_requested:[400,190],rejected:[650,190]};
+const WF_EDGES = [
+  {i:0,d:'M170 68 H206',lx:190,ly:58},
+  {i:1,d:'M360 68 H396',lx:380,ly:28},
+  {i:2,d:'M450 96 V186',lx:410,ly:145},
+  {i:3,d:'M400 218 H285 V100',lx:340,ly:236},
+  {i:4,d:'M550 68 H586',lx:568,ly:28},
+  {i:5,d:'M520 96 L668 186',lx:612,ly:132},
+  {i:6,d:'M740 68 H776',lx:758,ly:28}
+];
+const PERMS = [
+  ['View registrations','all',['clerk','reviewer','admin','auditor']],
+  ['Create & edit drafts','',['clerk','admin']],
+  ['Submit / resubmit','',['clerk','admin']],
+  ['Start review','',['reviewer','admin']],
+  ['Request info','',['reviewer','admin']],
+  ['Approve / reject','assigned only',['reviewer','admin']],
+  ['Issue certificate','',['admin']],
+  ['Manage staff & roles','',['admin']],
+  ['Export audit log','review_event',['admin','auditor']]
+];
+const EMPTY = {ownerName:'',ownerEmail:'',ownerPhone:'',animalName:'',species:'',breed:'',sex:'U',dob:'',chip:''};
+
+class Component extends DCLogic {
+  state = {view:'dashboard', role:'reviewer', regs:SEED, sel:null, filter:'all', search:'', form:{...EMPTY}, docs:{vaccination:false,ownership_proof:false,photo:false}, step:0, errors:{}, entity:'registration', note:'', noteErr:'', toast:''};
+
+  flash(msg) { clearTimeout(this._t); this.setState({toast:msg}); this._t = setTimeout(() => this.setState({toast:''}), 2600); }
+  go(view, extra) { this.setState({view, sel:null, ...(extra||{})}); window.scrollTo(0,0); }
+  allowed(status, role) { return T.filter(t => t.from === status && t.roles.includes(role)); }
+
+  validate(step) {
+    const f = this.state.form, e = {};
+    if (step === 0) {
+      if (!f.ownerName.trim()) e.ownerName = 'Owner name is required.';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.ownerEmail)) e.ownerEmail = 'Enter a valid email address.';
+      if (f.ownerPhone && !/^[+\d][\d\s-]{6,}$/.test(f.ownerPhone)) e.ownerPhone = 'Digits, spaces and + only.';
+    }
+    if (step === 1) {
+      if (!f.animalName.trim()) e.animalName = 'Animal name is required.';
+      if (!f.species) e.species = 'Choose a species.';
+      const sp = SPECIES.find(s => s.name === f.species);
+      if (sp && sp.chip && !f.chip) e.chip = f.species + 's must be microchipped.';
+      else if (f.chip && !/^\d{15}$/.test(f.chip.replace(/\s/g,''))) e.chip = 'Must be exactly 15 digits.';
+      else if (f.chip && this.state.regs.some(r => r.chip === f.chip.replace(/\s/g,''))) e.chip = 'Already registered — microchip_no is UNIQUE.';
+      if (f.dob && new Date(f.dob) > TODAY) e.dob = 'Date of birth can’t be in the future.';
+    }
+    if (step === 2 && !this.state.docs.ownership_proof) e.docs = 'Proof of ownership is required to submit.';
+    return e;
+  }
+
+  create(status) {
+    const f = this.state.form, now = TODAY;
+    const events = [{to:'draft',actor:STAFF[this.state.role],note:'Record created',date:now}];
+    if (status === 'submitted') events.push({to:'submitted',actor:STAFF[this.state.role],note:'',date:now});
+    const id = 'R-' + (1040 + this.state.regs.length + 1);
+    const reg = {id, animal:f.animalName || 'Unnamed', species:f.species || '—', breed:f.breed || '—', owner:f.ownerName || '—', email:f.ownerEmail, chip:f.chip.replace(/\s/g,''), status, sex:f.sex, dob:f.dob, events, assigned:'', regNo:''};
+    this.setState(s => ({regs:[reg, ...s.regs], form:{...EMPTY}, docs:{vaccination:false,ownership_proof:false,photo:false}, step:0, errors:{}, view:'registrations', filter:'all', sel:id}));
+    this.flash(status === 'submitted' ? id + ' submitted — now in the review queue.' : id + ' saved as draft.');
+  }
+
+  transition(reg, t) {
+    if (t.note && !this.state.note.trim()) { this.setState({noteErr:'A note is required for “' + t.action + '”.'}); return; }
+    const actor = STAFF[this.state.role];
+    this.setState(s => ({note:'', noteErr:'', regs: s.regs.map(r => r.id !== reg.id ? r : {...r, status:t.to,
+      assigned: t.to === 'under_review' ? actor : r.assigned,
+      regNo: t.to === 'approved' ? 'AR-2026-0' + (regSeq++) : r.regNo,
+      events:[...r.events, {to:t.to, actor, note:s.note.trim(), date:TODAY}]})}));
+    this.flash(reg.animal + ' → ' + STATUS[t.to].label);
+  }
+
+  field(k) {
+    const err = this.state.errors[k] || '';
+    return {value:this.state.form[k], error:err, border: err ? 'var(--color-accent-2)' : 'var(--color-neutral-300)',
+      onChange: e => { const v = e.target.value; this.setState(s => ({form:{...s.form, [k]:v}, errors:{...s.errors, [k]:''}})); }};
+  }
+
+  renderVals() {
+    const s = this.state, role = s.role, roleName = ROLES[role];
+    const canCreate = role === 'clerk' || role === 'admin';
+    const open = id => () => this.setState({sel:id, note:'', noteErr:''});
+    const counts = {}; ORDER.forEach(k => counts[k] = s.regs.filter(r => r.status === k).length);
+    const last = r => r.events[r.events.length - 1].date;
+    const navItem = (key, label, badge) => ({label, badge: badge || '', go: () => this.go(key), color: s.view === key ? 'var(--color-accent-700)' : 'var(--color-text)', weight: s.view === key ? 600 : 400});
+    const queueRegs = s.regs.filter(r => this.allowed(r.status, role).length);
+
+    const q = s.search.trim().toLowerCase();
+    const rows = s.regs.filter(r => (s.filter === 'all' || r.status === s.filter) && (!q || (r.animal + r.owner + r.id + r.chip).toLowerCase().includes(q)))
+      .map(r => ({...r, st:STATUS[r.status], open:open(r.id), updated:fmt(last(r)), chipShow:r.chip || '—', assigned:r.assigned || '—'}));
+
+    const sel = s.regs.find(r => r.id === s.sel);
+    const acts = sel ? this.allowed(sel.status, role) : [];
+    const pendingNote = acts.some(a => a.note);
+
+    const f = {}; Object.keys(EMPTY).forEach(k => f[k] = this.field(k));
+    const sp = SPECIES.find(x => x.name === s.form.species);
+    const ent = ENT[s.entity];
+
+    return {
+      roleName, canCreate, cannotCreate: !canCreate,
+      roleOpts: Object.keys(ROLES).map(k => ({label:ROLES[k], pick:() => this.setState({role:k, note:'', noteErr:''}), bg: k === role ? 'var(--color-bg)' : 'transparent', fg: k === role ? 'var(--color-accent-700)' : 'var(--color-neutral-700)'})),
+      navOperate:[navItem('dashboard','Overview'), navItem('registrations','Registrations', String(s.regs.length)), navItem('new','New registration')],
+      navDesign:[navItem('workflow','Workflow'), navItem('data','Data model'), navItem('roles','Roles & permissions'), navItem('arch','Architecture')],
+      isDashboard:s.view === 'dashboard', isRegs:s.view === 'registrations', isNew:s.view === 'new', isWorkflow:s.view === 'workflow', isData:s.view === 'data', isRoles:s.view === 'roles', isArch:s.view === 'arch',
+
+      greeting: 'Good morning, ' + STAFF[role] + '.',
+      greetingSub: queueRegs.length ? queueRegs.length + ' registration' + (queueRegs.length > 1 ? 's are' : ' is') + ' waiting on the ' + roleName.toLowerCase() + '.' : (role === 'auditor' ? 'Read-only access. Every transition below is recorded in review_event.' : 'Your queue is clear.'),
+      pipeline: ORDER.map(k => ({label:STATUS[k].label, dot:STATUS[k].dot, count:counts[k], go:() => this.go('registrations', {filter:k})})),
+      queue: queueRegs.slice(0, 6).map(r => ({id:r.id, animal:r.animal, species:r.species, owner:r.owner, next:this.allowed(r.status, role)[0].action, age:Math.round((TODAY - last(r)) / 864e5) + 'd in ' + STATUS[r.status].label.toLowerCase(), open:open(r.id)})),
+      queueEmpty: !queueRegs.length,
+      activity: s.regs.flatMap(r => r.events.slice(1).map(e => ({...e, animal:r.animal, id:r.id}))).sort((a,b) => b.date - a.date).slice(0, 7)
+        .map(e => ({date:fmt(e.date), actor:e.actor, animal:e.animal, to:STATUS[e.to].label.toLowerCase(), open:open(e.id)})),
+
+      search:s.search, onSearch:e => this.setState({search:e.target.value}), goNew:() => this.go('new'),
+      filters: [{k:'all', label:'All', count:s.regs.length}, ...ORDER.map(k => ({k, label:STATUS[k].label, count:counts[k]}))].map(x => ({...x,
+        pick:() => this.setState({filter:x.k}), bg: s.filter === x.k ? 'var(--color-accent)' : 'transparent', fg: s.filter === x.k ? 'var(--color-neutral-100)' : 'var(--color-text)', border: s.filter === x.k ? 'var(--color-accent)' : 'var(--color-neutral-300)'})),
+      rows, rowsEmpty: !rows.length,
+
+      f, step0:s.step === 0, step1:s.step === 1, step2:s.step === 2, hasBack:s.step > 0,
+      steps:['Owner','Animal','Documents & review'].map((label, i) => ({label, num:'0' + (i+1), color: i === s.step ? 'var(--color-accent-700)' : (i < s.step ? 'var(--color-text)' : 'var(--color-neutral-600)'), line: i === s.step ? 'var(--color-accent)' : 'transparent',
+        go:() => { if (i <= s.step) this.setState({step:i}); else { const e = this.validate(s.step); if (Object.keys(e).length) this.setState({errors:e}); else this.setState({step:Math.min(i, s.step + 1), errors:{}}); } }})),
+      speciesOpts:SPECIES,
+      chipHint: sp ? (sp.chip ? 'required for ' + sp.name.toLowerCase() + 's' : 'optional') : '',
+      sexOpts:[['M','Male'],['F','Female'],['U','Unknown']].map(([k,label]) => ({label, pick:() => this.setState(st => ({form:{...st.form, sex:k}})), bg: s.form.sex === k ? 'var(--color-bg)' : 'transparent', fg: s.form.sex === k ? 'var(--color-accent-700)' : 'var(--color-neutral-700)'})),
+      docOpts:[['vaccination','Vaccination record','recommended'],['ownership_proof','Proof of ownership','required'],['photo','Photograph','optional']].map(([k,label,req]) => ({label, req,
+        toggle:() => this.setState(st => ({docs:{...st.docs, [k]:!st.docs[k]}, errors:{...st.errors, docs:''}})), bg: s.docs[k] ? 'var(--color-accent)' : 'transparent', mark: s.docs[k] ? '✓' : ''})),
+      docError: s.errors.docs || '',
+      summary:[['Owner', s.form.ownerName || '—'],['Email', s.form.ownerEmail || '—'],['Animal', (s.form.animalName || '—') + (s.form.species ? ' · ' + s.form.species : '')],['Breed', s.form.breed || '—'],['Microchip', s.form.chip || '—'],['Documents', Object.keys(s.docs).filter(k => s.docs[k]).map(k => k.replace('_',' ')).join(', ') || 'none']].map(([k,v]) => ({k,v})),
+      nextLabel: s.step === 2 ? 'Submit for review' : 'Continue',
+      back:() => this.setState({step:s.step - 1, errors:{}}),
+      next:() => { const e = this.validate(s.step); if (Object.keys(e).length) return this.setState({errors:e}); if (s.step < 2) this.setState({step:s.step + 1, errors:{}}); else this.create('submitted'); },
+      saveDraft:() => { if (!s.form.animalName.trim() && !s.form.ownerName.trim()) return this.setState({errors:{ownerName:'Add at least an owner or animal name to save a draft.'}, step:0}); this.create('draft'); },
+
+      wfNodes: ORDER.map(k => { const on = s.filter === k; return {key:k, label:STATUS[k].label, count:counts[k] + ' open', x:WF_POS[k][0], y:WF_POS[k][1], bg:STATUS[k].bg, fg:STATUS[k].fg, go:() => this.go('registrations', {filter:k})}; }),
+      wfEdges: WF_EDGES.map(e => { const t = T[e.i], on = t.roles.includes(role); return {d:e.d, lx:e.lx, ly:e.ly, action:t.action, stroke: on ? '#0088b0' : '#bab6b6', w: on ? 2 : 1.25, marker: on ? 'url(#ahOn)' : 'url(#ah)', label: on ? '#006786' : '#7d7979'}; }),
+      wfRows: T.map(t => { const on = t.roles.includes(role); return {from:STATUS[t.from].label, to:STATUS[t.to].label, action:t.action, who:t.roles.map(r => ROLES[r]).join(', '), effect:t.effect, color: on ? 'var(--color-accent-700)' : 'var(--color-text)', op: on ? 1 : 0.6}; }),
+
+      erHeight: 800,
+      erEdges: ER_EDGES,
+      erBoxes: Object.keys(ENT).map(k => { const e = ENT[k], on = s.entity === k; return {name:k, x:e.x, y:e.y, pick:() => this.setState({entity:k}),
+        border: on ? 'var(--color-accent)' : 'var(--color-neutral-300)', shadow: on ? 'var(--shadow-md)' : 'none', headBg: on ? 'var(--color-accent)' : 'var(--color-surface)', headFg: on ? 'var(--color-neutral-100)' : 'var(--color-text)',
+        cols:e.cols.map(c => ({name:c[0], short:c[1].replace('varchar','vc').replace('timestamptz','ts').replace('registration_status','enum').replace('document_kind','enum'), key:c[2], keyColor: c[2] === 'PK' ? 'var(--color-accent-2-700)' : 'var(--color-accent-700)'}))}; }),
+      ent: {name:s.entity, desc:ent.desc, idx:ent.idx, cols:ent.cols.map(c => ({name:c[0], type:c[1], cons:c[3], note:c[4] || '—'}))},
+
+      roleCols: Object.keys(ROLES).map(k => ({label:ROLES[k], bg: k === role ? 'var(--color-accent-100)' : 'transparent', fg: k === role ? 'var(--color-accent-800)' : 'var(--color-text)'})),
+      permRows: PERMS.map(([label, scope, rs]) => ({label, scope, cells:Object.keys(ROLES).map(k => ({mark: rs.includes(k) ? '●' : '—', bg: k === role ? 'var(--color-accent-100)' : 'transparent', fg: rs.includes(k) ? (k === role ? 'var(--color-accent-700)' : 'var(--color-text)') : 'var(--color-neutral-400)'}))})),
+
+      tiers:[
+        {n:'01', name:'Client', tech:'React 19 · Vite (rolldown)', color:'var(--color-accent)', items:['Single-page app, route per view','Role-aware UI from the JWT claims','Form validation mirrors API rules']},
+        {n:'02', name:'API', tech:'ASP.NET Core Web API', color:'var(--color-accent)', items:['REST: /registrations, /transitions','Workflow service owns the state machine','Policy-based authorisation per role']},
+        {n:'03', name:'Data', tech:'SQL Server · EF Core migrations', color:'var(--color-accent-2)', items:['Nine tables, enums as CHECK constraints','rowversion for optimistic locking','review_event is append-only']},
+        {n:'04', name:'Services', tech:'Entra ID · Blob storage · Queue', color:'var(--color-neutral-700)', items:['SSO for staff, role from group','Documents & certificate PDFs','Email notifications off a queue']}
+      ],
+      flow:[
+        'Reviewer clicks Approve; client sends POST /registrations/{id}/transitions { to: "approved", rowVersion }',
+        'API validates JWT and the “Approve” policy (reviewer or admin, assigned to this record)',
+        'Workflow service checks the current status allows under_review → approved',
+        'One DB transaction: UPDATE registration (status, reg_number, decided_at) + INSERT review_event',
+        'rowversion mismatch → 409 Conflict; client reloads the record',
+        'Commit, then enqueue “approved” email; respond 200 with the updated registration'
+      ].map((t, i) => ({n:String(i+1), t})),
+      branches:[
+        {name:'master', color:'var(--color-accent-2-700)', desc:'The stable, deployable branch. Tagged releases only.'},
+        {name:'develop', color:'var(--color-accent-700)', desc:'Integration branch for features that are complete and being tested.'},
+        {name:'feature/animal-registration-form', color:'var(--color-text)', desc:'One branch per feature, cut from develop and merged back by pull request.'}
+      ],
+
+      hasSel: !!sel,
+      sel: sel ? {...sel, st:STATUS[sel.status], regNo: sel.regNo || 'no reg. number yet'} : {st:{}},
+      closeSel:() => this.setState({sel:null}),
+      selFacts: sel ? [['Owner', sel.owner],['Email', sel.email || '—'],['Species', sel.species + ' · ' + sel.breed],['Sex', {M:'Male',F:'Female',U:'Unknown'}[sel.sex] || '—'],['Born', sel.dob || '—'],['Microchip', sel.chip || '—'],['Reviewer', sel.assigned || 'unassigned']].map(([k,v]) => ({k,v})) : [],
+      selActions: sel ? acts.map(t => ({label:t.action, run:() => this.transition(sel, t),
+        bg: t.primary ? 'var(--color-accent)' : 'transparent', fg: t.primary ? 'var(--color-neutral-100)' : (t.danger ? 'var(--color-accent-2-700)' : 'var(--color-accent-700)'), border: t.primary ? 'var(--color-accent)' : (t.danger ? 'var(--color-accent-2)' : 'var(--color-accent)')})) : [],
+      selNoActions: !!sel && !acts.length,
+      selNoActionsMsg: sel ? (['rejected','certified'].includes(sel.status) ? 'This record is closed.' : (role === 'auditor' ? 'Auditors have read-only access.' : 'Nothing for the ' + roleName.toLowerCase() + ' at this stage.')) : '',
+      selNeedsNoteField: pendingNote,
+      note:s.note, onNote:e => this.setState({note:e.target.value, noteErr:''}), noteError:s.noteErr, noteBorder: s.noteErr ? 'var(--color-accent-2)' : 'var(--color-neutral-300)',
+      selEvents: sel ? sel.events.slice().reverse().map(e => ({to:STATUS[e.to].label, actor:e.actor, note:e.note, date:fmt(e.date), dot:STATUS[e.to].dot})) : [],
+
+      hasToast: !!s.toast, toast:s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
